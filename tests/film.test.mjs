@@ -43,3 +43,27 @@ test('every journey has four complete landscape frames', () => {
     }
   }
 });
+
+test('pilgrimage locale and detail retain high-resolution 3:2 compositions',()=>{
+ for(const id of [1,3]){
+  const [width,height]=size('journey/pilgrimage-'+id);
+  assert.ok(width>=1536 && height>=1024);
+  assert.equal(2*width,3*height);
+ }
+});
+
+test('only the two filmed services have a fourth inline step and seekable HD sources',()=>{
+ assert.doesNotMatch(cinema,/film-player|id="watch"|دیدن فیلم فضا/);
+ assert.match(cinema,/<video muted playsinline loop preload="none"/);
+ assert.match(cinema,/data-shot="3" hidden/);
+ assert.deepEqual([...cinema.matchAll(/data-clip="([^"]+)"/g)].map(m=>m[1]),['shrine','distribution']);
+ for(const [name,w,h] of [['shrine',720,1280],['distribution',1080,1920]]){
+  const mp4=readFileSync(new URL(name+'.mp4',root));
+  assert.ok(mp4.indexOf('moov')>0&&mp4.indexOf('moov')<mp4.indexOf('mdat'));
+  const box=mp4.indexOf('avc1',mp4.indexOf('stsd'));
+  assert.ok(box>0);
+  assert.equal(mp4.readUInt16BE(box+28),w);
+  assert.equal(mp4.readUInt16BE(box+30),h);
+  assert.equal(mp4.subarray(0,mp4.indexOf('mdat')).includes('soun'),false);
+ }
+});

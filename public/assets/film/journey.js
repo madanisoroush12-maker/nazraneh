@@ -38,36 +38,103 @@
   [onsite,home].forEach(box=>[...box.children].forEach((img,i)=>{img.classList.toggle('selected',i===n);img.setAttribute('aria-hidden',String(i!==n));}));
   beatKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
  }
- function applyChoice(id){
+ const stage=catalog.querySelector('.catalog-stage'),screen=catalog.querySelector('.catalog-frame');
+ const movie=catalog.querySelector('.catalog-movie'),video=movie.querySelector('video');
+ const toggle=movie.querySelector('button'),status=movie.querySelector('[role=status]');
+ let clip='',active=false,manual=false,request=0,pin=0;
+ function pause(){
+  ++request;
+  video.pause();
+  toggle.textContent='پخش فیلم';
+  status.textContent='';
+ }
+ function play(){
+  const token=++request;
+  if(!video.hasAttribute('src')||video.error){
+   video.src='/assets/film/'+clip+'.mp4';
+   video.muted=true;
+  }
+  status.textContent='در حال بارگیری…';
+  toggle.textContent='مکث';
+  video.play().then(()=>{
+   if(token===request)status.textContent='';
+  }).catch(()=>{
+   if(token!==request)return;
+   pause();
+   if(video.error)status.textContent='فیلم بارگیری نشد. دوباره تلاش کنید.';
+  });
+ }
+ toggle.onclick=()=>{
+  if(!active)return;
+  if(video.paused){manual=false;play();}
+  else{manual=true;pause();}
+ };
+ function showMovie(visible){
+  const wanted=visible&&!document.hidden;
+  if(active===wanted)return;
+  active=wanted;
+  if(!active)pause();
+  else if(!manual&&!reduced.matches)play();
+ }
+ function measure(){
+  // On short screens pin the image, allowing the service menu to scroll up first.
+  pin=Math.min(0,innerHeight-stage.offsetHeight);
+  stage.style.setProperty('--pin',pin+'px');
+ }
+ function applyChoice(id,reset=false){
   if(!Object.hasOwn(scripts,id))return;
   kind=id;const s=scripts[id],el=catalog.querySelector('[data-kind="'+id+'"]');
   field.dataset.branch=id;document.getElementById('field-worker').textContent='همراه نیت · '+s.name;
   document.getElementById('field-place').textContent=el.querySelector('span').textContent+' · '+el.dataset.place;
   photos[1].src=asset(id+'-1');photos[2].src=asset(id+'-3');
+  showMovie(false);
+  if(video.hasAttribute('src')){video.removeAttribute('src');video.load();}
+  clip=el.dataset.clip;
+  manual=false;
+  video.setAttribute('aria-label','فیلم محل اجرای '+el.querySelector('span').textContent);
+  shotKeys[3].hidden=!clip;
+  catalog.classList.toggle('has-clip',!!clip);
+  displayShot(0);
+  measure();
+  if(reset&&catalog.getBoundingClientRect().top < -1)catalog.scrollIntoView({block:'start',behavior:'instant'});
   frames(onsite,id,[s.name+' و بند گوشی',s.trip,s.act,s.done]);
   beat=-1;setBeat(0);schedule();
  }
  function displayShot(progress){
-  const index=Math.min(2,Math.floor(progress*3));
-  if(index!==shot){shot=index;shotKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));}
-  const cuts=[0,1-clamp((progress-.20)/.28),1-clamp((progress-.57)/.28)];
-  photos.forEach((img,i)=>{
-   if(i)img.style.clipPath='inset(0 0 0 '+(cuts[i]*100).toFixed(2)+'%)';
-  });
+  const count=clip?4:3;
+  const phase=progress*count;
+  const index=Math.min(count-1,Math.floor(phase));
+  if(index!==shot){
+   shot=index;
+   movie.hidden=index!==3;
+   if(movie.hidden){showMovie(false);manual=false;}
+   shotKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  }
+  for(let i=1;i<photos.length;i++){
+   const cut=1-clamp((phase-i+.28)/.56);
+   photos[i].style.clipPath='inset(0 0 0 '+(cut*100).toFixed(2)+'%)';
+  }
  }
- // Return native progress only for pinned chapters. Compact and reduced-motion layouts use the same manual controls.
- function position(rect,h){
-  if(reduced.matches||short.matches||rect.height<=h+1)return null;
-  return clamp(-rect.top/(rect.height-h));
+ function travel(track,rect){
+  if(reduced.matches)return null;
+  const isMovie=track===catalog&&clip;
+  if(short.matches&&!isMovie)return null;
+  const distance=rect.height-(isMovie?stage.offsetHeight:track.firstElementChild.offsetHeight);
+  if(distance<=1)return null;
+  return {distance,offset:isMovie?pin:0};
+ }
+ function position(track,r){
+  const path=travel(track,r);
+  return path?clamp((path.offset-r.top)/path.distance):null;
  }
  function moveTo(track,n,stops,select){
-  const r=track.getBoundingClientRect(),h=innerHeight;
-  const target=stops===3?[.08,.54,.97][n]:(n+.5)/4;
-  if(position(r,h)!==null)window.scrollTo({top:window.scrollY+r.top+(r.height-h)*target,behavior:'instant'});
+  const r=track.getBoundingClientRect(),path=travel(track,r);
+  const target=(n+.5)/stops;
+  if(path)window.scrollTo({top:window.scrollY+r.top-path.offset+path.distance*target,behavior:'instant'});
   select(target);schedule();
  }
  function fly(c,f,h){
-  if(reduced.matches||short.matches){bird.hidden=true;return;}
+  if(reduced.matches||short.matches||active){bird.hidden=true;return;}
   // Waypoints are scroll distances measured from the top of the choice chapter.
   const path=[
    [-.84*h,.72,.07,.29],[-.40*h,.52,.25,.54],[0,.24,.46,.91],
@@ -95,19 +162,25 @@
  }
  function paint(){
   frame=0;const c=catalog.getBoundingClientRect(),f=field.getBoundingClientRect(),h=innerHeight;
-  const cp=position(c,h),fp=position(f,h);
+  const cp=position(catalog,c),fp=position(field,f);
   if(cp!==null&&c.top<=h&&c.bottom>=0)displayShot(cp);
+  const rect=screen.getBoundingClientRect();
+  showMovie(shot===3&&rect.bottom>0&&rect.top<h);
   if(fp!==null&&f.top<=h&&f.bottom>=0){
    setBeat(Math.min(3,Math.floor(fp*4)));
   }
   fly(c,f,h);lastY=window.scrollY;
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(paint);}
- shotKeys.forEach((b,i)=>b.onclick=()=>moveTo(catalog,i,3,displayShot));
+ shotKeys.forEach((b,i)=>b.onclick=()=>moveTo(catalog,i,clip?4:3,displayShot));
  beatKeys.forEach((b,i)=>b.onclick=()=>moveTo(field,i,4,()=>setBeat(i)));
  function modeChanged(){displayShot(0);setBeat(0);schedule();}
- window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
+ window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',()=>{measure();schedule();});
+ if('ResizeObserver' in window)new ResizeObserver(()=>{measure();schedule();}).observe(stage);
+ document.addEventListener('visibilitychange',()=>document.hidden?showMovie(false):schedule());
+ window.addEventListener('pagehide',()=>showMovie(false));
+ window.addEventListener('pageshow',schedule);
  reduced.addEventListener('change',modeChanged);short.addEventListener('change',modeChanged);
- document.addEventListener('nazraneh:intent',e=>applyChoice(e.detail.kind));
+ document.addEventListener('nazraneh:intent',e=>applyChoice(e.detail.kind,true));
  applyChoice(catalog.querySelector('.current')?.dataset.kind||'memorial');
 })();

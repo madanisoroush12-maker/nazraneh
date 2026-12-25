@@ -36,8 +36,12 @@ export const cinema= `
  <div class="edit-grid"><div class="intent-menu"><h2 id="choose-title">چه نیتی<br><em>در دل دارید؟</em></h2>
   <div class="intent-links" aria-label="انتخاب مسیر روایت">${choices.map((c,i)=>`<a href="${link(c)}" class="intent-choice${i===0?' current':''}" data-kind="${c.kind}" data-item="${c.item}" data-place="${c.place}" data-person="${c.person}" data-image="${c.image}" data-clip="${c.clip||''}" data-mood="${c.mood}" data-desc="${c.desc}" ${i===0?'aria-current="true"':''}><span>${c.title}</span><b aria-hidden="true">↙</b></a>`).join('')}</div>
  </div><div class="intent-projection">
-  <figure class="catalog-frame"><div class="catalog-layers"><img id="intent-image" src="/assets/roses.webp" loading="lazy" alt="گل و گلاب بر مزار"><img id="catalog-locale" alt="" loading="lazy" src="/assets/film/journey/memorial-1.webp"><img id="catalog-detail" alt="" loading="lazy" src="/assets/film/journey/memorial-3.webp"></div><figcaption><span class="locator" aria-hidden="true">⌖</span> <span id="intent-place">${first.place}</span></figcaption><button class="watch" id="watch" type="button" hidden>▷ دیدن فیلم فضا</button></figure>
-  <div class="filmstrip-controls" aria-label="قاب‌های نیت انتخابی"><button type="button" data-shot="0" aria-pressed="true">نیت</button><button type="button" data-shot="1" aria-pressed="false">محل اجرا</button><button type="button" data-shot="2" aria-pressed="false">جزئیات</button></div><div class="shot-caption"><div><strong id="intent-mood">${first.mood}</strong><p id="intent-desc">${first.desc}</p></div><a href="#how" aria-label="دیدن مجری روایت" class="round-link">↓</a></div>
+  <figure class="catalog-frame"><div class="catalog-layers"><img id="intent-image" src="/assets/roses.webp" loading="lazy" alt="گل و گلاب بر مزار"><img id="catalog-locale" alt="" loading="lazy" src="/assets/film/journey/memorial-1.webp"><img id="catalog-detail" alt="" loading="lazy" src="/assets/film/journey/memorial-3.webp"></div><figcaption><span class="locator" aria-hidden="true">⌖</span> <span id="intent-place">${first.place}</span></figcaption><div class="catalog-movie" hidden>
+    <video muted playsinline loop preload="none" aria-label="فیلم محل اجرا"></video>
+    <button type="button" class="movie-toggle">پخش فیلم</button>
+    <span class="movie-status" role="status"></span>
+  </div></figure>
+  <div class="filmstrip-controls" aria-label="قاب‌های نیت انتخابی"><button type="button" data-shot="0" aria-pressed="true">نیت</button><button type="button" data-shot="1" aria-pressed="false">محل اجرا</button><button type="button" data-shot="2" aria-pressed="false">جزئیات</button><button type="button" data-shot="3" hidden aria-pressed="false">فیلم</button></div><div class="shot-caption"><div><strong id="intent-mood">${first.mood}</strong><p id="intent-desc">${first.desc}</p></div><a href="#how" aria-label="دیدن مجری روایت" class="round-link">↓</a></div>
  </div></div></div></div>
 </section>
 <section id="how" class="handoff-track" aria-labelledby="handoff-title"><div class="handoff-stage">
@@ -53,5 +57,4 @@ ${nextChapter}
  <a href="${link(first)}" class="film-cta" id="book-intent">ثبت سفارش شست‌وشوی مزار <span>←</span></a><a class="delivery-link" href="/gallery/">نمونه‌های مجاز اجرا ←</a>
  </div></section>
  <div class="giving-quiet"><span>قصد کمک بلاعوض دارید؟</span><a href="/giving/">پویش‌های نذرانه ←</a></div>
-</div>
-<dialog id="film-player" aria-label="فیلم فضای خدمت"><div class="player-top"><span id="clip-name"></span><button type="button" id="close-player">بستن ×</button></div><video controls playsinline preload="none"></video></dialog>`;
+</div>`;

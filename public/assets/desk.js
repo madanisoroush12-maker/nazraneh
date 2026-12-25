@@ -182,6 +182,11 @@ if(desk && !teamPage && url.searchParams.has('order')){
     note.textContent='آخرین وضعیت سفارش: '+st[fresh.status]+' · یک پیام پشتیبانی باز دارید. متن فعلی را می‌توانید کپی کنید.';
     return;
    }
+   if(fresh.status!==current.status && window.Notification?.permission==='granted' && 'serviceWorker' in navigator){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification('نذرانه',{
+     body:'وضعیت سفارش شما تغییر کرد. پرونده را بررسی کنید.',icon:'/assets/icon-192.png',tag:'nz-status'
+    })).catch(()=>{});
+   }
    order=fresh;renderOrder();
    const updated=desk.querySelector('form[data-act="complain"] textarea');
    if(updated){

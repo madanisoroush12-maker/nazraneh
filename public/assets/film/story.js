@@ -78,7 +78,7 @@
 
  const intents=many('.intent-choice'),actors=many('.cast'),stages=many('[data-act-frame]');
  const track=one('.handoff-track'),casting=one('.casting'),status=one('#worker-status');
- const photo=one('#intent-image'),book=one('#book-intent'),watch=one('#watch'),player=one('#film-player'),video=player.querySelector('video');
+ const photo=one('#intent-image'),book=one('#book-intent');
  let choice=intents[0],phase=-1,manualAt=null,renderJob=0;
  const arc=document.createElement('canvas');
  arc.className='handoff-arc';arc.setAttribute('aria-hidden','true');casting.append(arc);
@@ -141,7 +141,6 @@
   intents.forEach(a=>{a.classList.toggle('current',a===el);if(a===el)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
   photo.src='/assets/'+d.image+'.webp';photo.alt=title;one('#intent-mood').textContent=d.mood;one('#intent-desc').textContent=d.desc;one('#intent-place').textContent=d.place;
   book.href=el.getAttribute('href');book.firstChild.textContent='ثبت سفارش '+title+' ';
-  watch.hidden=!d.clip;
   document.dispatchEvent(new CustomEvent('nazraneh:intent',{detail:{kind:d.kind}}));
   showPhase(0);manualAt=null;onScroll();
  }
@@ -152,12 +151,4 @@
  reduced.addEventListener('change',setMode);compact.addEventListener('change',setMode);
  window.addEventListener('scroll',onScroll,{passive:true});
  window.addEventListener('resize',onScroll);
- watch.onclick=()=>{
-  const d=choice.dataset;if(!d.clip)return;
-  one('#clip-name').textContent='فیلم فضا · '+choice.querySelector('span').textContent;
-  video.src='/assets/film/'+d.clip+'.mp4';player.showModal();video.play().catch(()=>{});
- };
- one('#close-player').onclick=()=>player.close();
- player.onclose=()=>{video.pause();video.removeAttribute('src');video.load();watch.focus({preventScroll:true});};
- player.addEventListener('click',evt=>{if(evt.target===player){const r=player.getBoundingClientRect();if(evt.clientX<r.left||evt.clientX>r.right||evt.clientY<r.top||evt.clientY>r.bottom)player.close();}});
 })();
