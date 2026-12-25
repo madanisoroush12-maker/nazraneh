@@ -85,3 +85,21 @@ test('sandbox verified service receipt is reconciled without inclusion in donati
   const o=await get(code,p);assert.equal(o.payment.ref,'789123');assert.equal(o.events.filter(e=>e.action==='paid').length,1);assert.deepEqual((await api('summary')).rows,[]);
  }finally{process.env.PAYMENT_MODE='local';globalThis.fetch=previous;}
 });
+
+test('memorial requests stay with the owner and only the assigned executor can begin',async()=>{
+ const owner=await person();
+ const service={...fields(),service:'memorial',item:'شست‌وشو و نظافت مزار',quantity:1,place:'تهران، بهشت زهرا، قطعهٔ نمونه',executor:exec.id};
+ const {code}=await api('orders',service,owner,201);
+ assert.equal((await get(code,owner)).executor,null);
+ const {id}=await payOrder(code,owner);
+ await api('local-result',{code:id,action:'confirm'});
+ const assignment={executor:exec.id,schedule:'صبح پنجشنبه'};
+ await act(code,owner,'assign',assignment,409);
+ await act(code,admin,'assign',assignment);
+ await act(code,owner,'begin',{role:'executor',executor:exec.id},409);
+ await api('order?code='+code,null,other,403);
+ assert.equal((await get(code,owner)).status,'assigned');
+ await act(code,exec,'begin');
+ assert.equal((await get(code,owner)).status,'working');
+ assert.equal((await api('account',null,owner)).orders[0].code,code);
+});

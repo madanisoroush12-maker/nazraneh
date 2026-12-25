@@ -36,6 +36,20 @@ const stores=[
  ['بازار','M4 9l-1 8q0 4 4 4h10q4 0 4-4l-1-8H4Zm4 0V6a4 4 0 1 1 8 0v3'],
  ['مایکت','M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0Zm5 4v-5a2.5 2.5 0 0 1 5 0v5-5a2.5 2.5 0 0 1 5 0v5']
 ].map(([name,path])=>`<button type="button" disabled>${svg(path)}<span>${name}<small>به‌زودی</small></span></button>`).join('');
+const networkMarks='<span class="nz-marks" aria-hidden="true">'+['telegram','whatsapp','bale'].map(key=>{
+ const [,,color,path]=networks[key];
+ return `<i style="background:${color}">${svg(path)}</i>`;
+}).join('')+'</span>';
+export function invite(label,style='chapter'){
+ return `<a href="#nz-networks" class="nz-invite nz-${style}-invite" data-community aria-haspopup="dialog" aria-controls="nz-community">${networkMarks}<span>${label}</span><b aria-hidden="true">←</b></a>`;
+}
+export const channelBanner=`<aside class="nz-ribbon" aria-label="دعوت به همراهان نذرانه">
+ <div class="nz-ribbon-inner">
+  <div class="nz-postcards" aria-hidden="true"><img src="/assets/film/journey/memorial-3.webp" alt="" loading="lazy"><img src="/assets/film/journey/pilgrimage-3.webp" alt="" loading="lazy"><img src="/assets/film/journey/occasion-2.webp" alt="" loading="lazy"></div>
+  <div><small>همراهان نذرانه</small><h2>از روایت‌های تازه باخبر شوید</h2><p>خبر پویش‌ها و قصهٔ نذرها را در پیام‌رسان دلخواهتان بخوانید.</p></div>
+  ${invite('انتخاب پیام‌رسان','banner')}
+ </div>
+</aside>`;
 export const connect=`<section class="nz-connect" id="connect" aria-labelledby="nz-title">
  <div class="nz-inner">
   <div class="nz-app">
@@ -47,13 +61,22 @@ export const connect=`<section class="nz-connect" id="connect" aria-labelledby="
    </div>
    <div class="nz-phones" aria-hidden="true"><div></div><div><span>✿ نذرانه</span><strong>از این دست،<br>به آن دست.</strong></div></div>
   </div>
-  <div class="nz-social"><div><h2>همراهان نذرانه</h2><button id="nz-share">${share} معرفی به دوستان</button></div>
+  <div class="nz-social" id="nz-networks"><div><h2>همراهان نذرانه</h2><button id="nz-share" data-share>${share} معرفی به دوستان</button></div>
    <p>خبرها و روایت‌های نذرانه را در پیام‌رسان دلخواهتان دنبال کنید.</p>
    <div class="nz-channels">${links}</div>
    <output id="nz-share-result"></output>
    <button data-notify class="nz-bell">${bell}<span>اعلان‌های پرونده</span></button>
   </div>
  </div>
+ <dialog id="nz-community" class="nz-social" aria-labelledby="nz-community-title">
+   <form method="dialog"><button class="nz-close" aria-label="بستن فهرست کانال‌ها">×</button></form>
+   <div class="nz-community-art" aria-hidden="true"><span>✿</span></div>
+   <h2 id="nz-community-title">همراهان نذرانه</h2>
+   <p>برای دنبال کردن خبرها و روایت‌های نذرانه، یک پیام‌رسان انتخاب کنید.</p>
+   <div class="nz-channels">${links}</div>
+   <button type="button" class="nz-share-link" data-share>${share} معرفی نذرانه به دوستان</button>
+   <output role="status"></output>
+ </dialog>
  <dialog id="nz-trial" aria-labelledby="nz-trial-title">
    <form method="dialog"><button class="nz-close" aria-label="بستن">×</button></form>
    <div class="nz-trial-head"><span></span><strong>پیش‌نمایش آزمایشی</strong></div>
@@ -71,7 +94,7 @@ export const prompts=`<aside class="nz-prompt" aria-label="پیشنهاد نذر
  <form method="dialog"><button aria-label="بستن" class="nz-close">×</button></form>
  <img src="/assets/icon-192.png" width="56" height="56" alt=""><h2 id="nz-guide-title"></h2>
  <p id="nz-message" role="status"></p><ol></ol>
- <div class="nz-buttons"><button class="nz-primary" id="nz-action"></button><button id="nz-back">ادامه در مرورگر</button></div>
+ <div class="nz-buttons"><button class="nz-primary" id="nz-action"></button><a hidden id="nz-web" href="/services/">ورود به وب‌اپلیکیشن <span aria-hidden="true">←</span></a><button id="nz-back">فعلاً نه</button></div>
  <button id="nz-already" hidden>قبلاً نصب کرده‌ام</button>
  <div class="nz-stores">${stores}</div>
 </dialog>`;

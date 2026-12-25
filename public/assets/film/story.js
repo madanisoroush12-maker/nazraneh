@@ -108,7 +108,7 @@
   casting.dataset.phase=String(n);
   stages.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
   const name=actor.dataset.name,title=choice.querySelector('span').textContent;
-  status.textContent=[name+' در این روایت، همراهِ شما برای «'+title+'» است.',name+' دستش را برای پذیرفتن نیت شما دراز می‌کند.',name+' گوشی را در دست گرفته و جزئیات «'+title+'» را می‌خواند.'][n];
+  status.textContent=['سارا از خانه درخواست می‌دهد. '+name+' مجری '+title+' است.',name+' درخواست سارا را می‌پذیرد.',name+' گوشی را در دست گرفته و جزئیات «'+title+'» را می‌خواند.'][n];
   phase=n;
  }
  function progress(){
@@ -136,10 +136,26 @@
   });
  }
  function setMode(){root.classList.toggle('with-motion',!reduced.matches);manualAt=null;showPhase(0);onScroll();}
+ const delivery=one('#delivery'),reports=many('[data-report]');
+ function chooseStill(report,index){
+  report.querySelectorAll('img').forEach((img,i)=>img.setAttribute('aria-hidden',String(i!==index)));
+  report.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ }
+ for(const report of reports){
+  report.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>chooseStill(report,i));
+ }
+ function selectReport(kind){
+  delivery.dataset.reportKind=kind;
+  for(const report of reports){
+   report.hidden=report.dataset.report!==kind;
+   if(!report.hidden)chooseStill(report,2);
+  }
+ }
  function selectIntent(el){
   choice=el;const d=el.dataset,title=el.querySelector('span').textContent;
   intents.forEach(a=>{a.classList.toggle('current',a===el);if(a===el)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
   photo.src='/assets/'+d.image+'.webp';photo.alt=title;one('#intent-mood').textContent=d.mood;one('#intent-desc').textContent=d.desc;one('#intent-place').textContent=d.place;
+  selectReport(d.kind);
   book.href=el.getAttribute('href');book.firstChild.textContent='ثبت سفارش '+title+' ';
   document.dispatchEvent(new CustomEvent('nazraneh:intent',{detail:{kind:d.kind}}));
   showPhase(0);manualAt=null;onScroll();

@@ -25,12 +25,16 @@
   if(installed())set('installed',1);
   if(permission()==='granted')set('granted',1);
   if(shown&&!eligible(shown))hide();
+  if(guide.open&&panel==='install'&&hasApp())guide.close();
   if(home){
    q('[data-guide] span').textContent=hasApp()?'نسخهٔ وب نصب شده':'نصب نسخهٔ وب';
    q('.nz-bell span').textContent=permission()==='granted'?'اعلان‌ها فعال است':'اعلان‌های پرونده';
   }
  }
  function hide(){prompt.hidden=true;shown='';}
+ function sessionSeen(){
+  try{return sessionStorage.getItem(key+'guideShown')==='1';}catch{return false;}
+ }
  function suggest(){
   clearTimeout(timer);
   if((!home&&!account)||document.hidden||guide.open||busy||shown)return;
@@ -45,6 +49,17 @@
   q('.nz-prompt-head p').textContent=app?'نسخهٔ وب را به '+(ios||android?'صفحهٔ اصلی گوشی':'دستگاهتان')+' اضافه کنید.':'وقتی صفحهٔ سفارش باز است، تغییر وضعیت را به شما اطلاع می‌دهیم.';
   q('#nz-yes').textContent=app?(nativeInstall?'نصب نسخهٔ وب':'راهنمای نصب'):'فعال‌سازی';
   prompt.hidden=false;
+  // Expand an unanswered invitation once, only while still on the opening scene.
+  if(app && !get('installed') && !get('granted') && !sessionSeen()){
+   timer=setTimeout(()=>{
+    if(shown!=='install'||!eligible('install')||busy||document.hidden||get('granted')||permission()==='granted')return;
+    if(window.scrollY>innerHeight*.32||q('dialog[open],#mobile-nav:not([hidden])')||document.documentElement.classList.contains('film-loading'))return;
+    if(document.activeElement!==document.body||prompt.matches(':hover')||typeof guide.showModal!=='function')return;
+    try{sessionStorage.setItem(key+'guideShown','1');}catch{}
+    later('install');
+    open('install');
+   },8500);
+  }
  }
  function fill(title,copy,button='',steps=[]){
   q('#nz-guide-title').textContent=title;
@@ -55,7 +70,8 @@
   list.replaceChildren(...steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
   q('#nz-already').hidden=panel!=='install'||hasApp()||!!nativeInstall;
   guide.querySelector('.nz-stores').hidden=panel!=='install'||hasApp();
-  q('#nz-back').textContent=panel==='install'&&!hasApp()?'ادامه در مرورگر':'بستن';
+  q('#nz-web').hidden=panel!=='install';
+  q('#nz-back').textContent=panel==='install'&&!hasApp()?'فعلاً نه':'بستن';
  }
  function render(){
   if(panel==='install'){
@@ -75,7 +91,7 @@
   q('#nz-back').textContent='فعلاً نه';
  }
  function open(what){
-  hide();panel=what;render();
+  clearTimeout(timer);hide();panel=what;render();
   if(!guide.open)guide.showModal();
  }
  async function install(){
@@ -85,7 +101,7 @@
   try{
    await ev.prompt();
    const result=await ev.userChoice;
-   if(result?.outcome==='accepted'){later('install');if(guide.open)guide.close();}
+   if(result?.outcome==='accepted'){set('installed',1);if(guide.open)guide.close();}
    else {later('install');if(guide.open)render();}
   }catch{open('install');}
   finally{busy=false;refresh();}
@@ -111,8 +127,7 @@
  });
  window.addEventListener('appinstalled',()=>{
   set('installed',1);nativeInstall=null;refresh();
-  if(guide.open&&panel==='install')render();
-  timer=setTimeout(suggest,5500);
+  clearTimeout(timer);timer=setTimeout(suggest,5500);
  });
  mode.addEventListener('change',refresh);
  window.addEventListener('storage',refresh);
@@ -120,7 +135,7 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  window.addEventListener('scroll',()=>{if(shown&&scrollY>innerHeight*.32)hide();},{passive:true});
  q('#nz-later').onclick=()=>{
-  const was=shown;later(was);hide();
+  const was=shown;clearTimeout(timer);later(was);hide();
   if(was==='install')timer=setTimeout(suggest,12000);
  };
  q('#nz-yes').onclick=()=>{if(shown==='install'){later('install');install();}else notify();};
@@ -128,8 +143,28 @@
  document.querySelectorAll('[data-notify]').forEach(btn=>btn.onclick=()=>open('notify'));
  action.onclick=()=>panel==='install'?install():ios&&!installed()?open('install'):notify();
  q('#nz-already').onclick=()=>{set('installed',1);refresh();guide.close();};
+ q('#nz-web').onclick=()=>{later('install');guide.close();};
  q('#nz-back').onclick=()=>{later(panel);guide.close();};
  guide.addEventListener('close',()=>{if(panel)later(panel);panel='';});
+ // Keep invitations in the chapters. Only a deliberate click opens the channel list.
+ const community=q('#nz-community');
+ if(community&&typeof community.showModal==='function'){
+  for(const entry of document.querySelectorAll('[data-community]')){
+   entry.addEventListener('click',e=>{
+    if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button!==0)return;
+    e.preventDefault();
+    hide();clearTimeout(timer);
+    community.querySelector('output').textContent='';
+    community.showModal();
+    community.scrollTop=0;
+   });
+  }
+  community.addEventListener('click',e=>{
+   if(e.target!==community)return;
+   const box=community.getBoundingClientRect();
+   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)community.close();
+  });
+ }
  // Unconfigured destinations are local previews. No account data or message leaves the page.
  const trial=q('#nz-trial');
  if(trial){
@@ -147,8 +182,11 @@
     (current?'عضویت آزمایشی در این مرورگر ثبت شد. شما عضو کانال واقعی نشده‌اید.':'با این دکمه فقط عضویت را در همین مرورگر امتحان می‌کنید.');
    q('#nz-join').textContent=mail?'آزمون ارسال':current?'لغو عضویت آزمایشی':'عضویت آزمایشی';
   }
-  for(const btn of document.querySelectorAll('[data-trial]')){
-   if(btn.dataset.trial!=='gmail')label(btn);
+  const trials=document.querySelectorAll('[data-trial]');
+  const syncTrials=()=>trials.forEach(btn=>{if(btn.dataset.trial!=='gmail')label(btn);});
+  syncTrials();
+  window.addEventListener('storage',syncTrials);
+  for(const btn of trials){
    btn.onclick=()=>{hide();selected=btn;renderTrial();trial.showModal();};
   }
   q('#nz-join').onclick=()=>{
@@ -157,12 +195,12 @@
     return;
    }
    set('trial.'+selected.dataset.trial,joined(selected)?0:1);
-   label(selected);renderTrial();
+   syncTrials();renderTrial();
   };
   q('#nz-cancel').onclick=()=>trial.close();
  }
- q('#nz-share')?.addEventListener('click',async()=>{
-  const url='https://nazraneh.ir/',result=q('#nz-share-result');
+ for(const share of document.querySelectorAll('[data-share]'))share.addEventListener('click',async()=>{
+  const url='https://nazraneh.ir/',result=share.closest('.nz-social').querySelector('output');
   try{
    if(navigator.share)await navigator.share({title:'نذرانه',text:'نیت از شما، انجام از ما.',url});
    else{await navigator.clipboard.writeText(url);result.textContent='نشانی نذرانه کپی شد.';}

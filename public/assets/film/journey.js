@@ -8,38 +8,42 @@
  const clamp=n=>Math.min(1,Math.max(0,n));
  const asset=id=>'/assets/film/journey/'+id+'.webp';
  const scripts={
-  memorial:{name:'مینا',trip:'مینا با گلاب، پارچه و یک شاخه گل به مزار می‌رسد.',act:'آب روی سنگ جاری می‌شود.',detail:'مینا آرام روی سنگ آب می‌ریزد و آن را پاک می‌کند. در خانه، درخواست‌دهنده همان لحظه همراه اوست.',done:'یک گل روی سنگِ شسته.',last:'مینا گل را روی مزار می‌گذارد. آن سوی گوشی، درخواست‌دهنده پایان نیتش را دنبال می‌کند.'},
-  pilgrimage:{name:'رضا',trip:'رضا از زیر طاق‌های کاشی‌کاری‌شده می‌گذرد و به صحن می‌رسد.',act:'زیارتی به نیابت از شما.',detail:'رضا رو به گنبد می‌ایستد و به نیابت از صاحب نیت دعا می‌کند. در خانه، او هم مکث می‌کند.',done:'پس از دعا.',last:'رضا زیارت را به پایان می‌رساند. درخواست‌دهنده در خانه تا پایان روایت همراه اوست.'},
-  distribution:{name:'امیر',trip:'امیر کیسهٔ تسبیح‌ها را برمی‌دارد و به محل هماهنگ‌شده می‌رسد.',act:'دانه‌ها به دست دیگری می‌رسند.',detail:'امیر یک رشته تسبیح از کیسه بیرون می‌آورد و به دست منتظر می‌سپارد. صاحب نیت از خانه همراه اوست.',done:'آخرین رشتهٔ تسبیح.',last:'امیر آخرین تسبیح را تحویل می‌دهد. آن سوی گوشی، درخواست‌دهنده پایان توزیع را دنبال می‌کند.'},
-  occasion:{name:'امیر',trip:'امیر از حیاط می‌گذرد و کنار دیگ‌های غذای نذری می‌ایستد.',act:'از دیگ تا سفره.',detail:'امیر ظرف‌ها را از غذای گرم پر می‌کند. همان لحظه، درخواست‌دهنده از خانه همراه سفره است.',done:'آخرین وعده تحویل می‌شود.',last:'امیر بستهٔ غذا را به دست گیرنده می‌سپارد. درخواست‌دهنده در خانه پایان کار را دنبال می‌کند.'}
+  memorial:{name:'مینا',intro:'سارا در خانه، مینا بر سر مزار',start:'سارا شست‌وشوی مزار را به مینا سپرده است. مینا بند گوشی را به گردن می‌اندازد.',trip:'مینا با گلاب، پارچه و یک شاخه گل به مزار می‌رسد.',act:'مینا سنگ را می‌شوید.',detail:'مینا به‌آرامی روی سنگ آب می‌ریزد و آن را پاک می‌کند. سارا در خانه پیگیر کار است.',done:'یک گل روی سنگِ شسته.',last:'مینا گل را روی مزار می‌گذارد. سارا بعد از تأیید ناظر، گزارش را در پرونده‌اش می‌بیند.'},
+  pilgrimage:{name:'رضا',trip:'رضا از زیر طاق‌های کاشی‌کاری‌شده می‌گذرد و به صحن می‌رسد.',act:'زیارتی به نیابت از شما.',detail:'رضا رو به گنبد می‌ایستد و به نیابت از صاحب نیت دعا می‌کند. در خانه، او هم مکث می‌کند.',done:'پس از دعا.',last:'رضا زیارت را به پایان می‌رساند. سارا در خانه تا پایان روایت همراه اوست.'},
+  distribution:{name:'امیر',trip:'امیر کیسهٔ تسبیح‌ها را برمی‌دارد و به محل هماهنگ‌شده می‌رسد.',act:'دانه‌ها به دست دیگری می‌رسند.',detail:'امیر یک رشته تسبیح از کیسه بیرون می‌آورد و به دست منتظر می‌سپارد. صاحب نیت از خانه همراه اوست.',done:'آخرین رشتهٔ تسبیح.',last:'امیر آخرین تسبیح را تحویل می‌دهد. آن سوی گوشی، سارا پایان توزیع را دنبال می‌کند.'},
+  occasion:{name:'امیر',trip:'امیر از حیاط می‌گذرد و کنار دیگ‌های غذای نذری می‌ایستد.',act:'از دیگ تا سفره.',detail:'امیر ظرف‌ها را از غذای گرم پر می‌کند. همان لحظه، سارا از خانه همراه سفره است.',done:'آخرین وعده تحویل می‌شود.',last:'امیر بستهٔ غذا را به دست گیرنده می‌سپارد. سارا در خانه پایان کار را دنبال می‌کند.'}
  };
  const photos=[...catalog.querySelectorAll('.catalog-layers img')];
  const shotKeys=[...catalog.querySelectorAll('[data-shot]')],beatKeys=[...field.querySelectorAll('[data-beat]')];
  const onsite=document.getElementById('worker-shots'),home=document.getElementById('home-shots');
  const title=document.getElementById('beat-title'),caption=document.getElementById('beat-copy');
  let kind='memorial',beat=-1,shot=-1,frame=0,lastY=window.scrollY,stopWings;
- function frames(box,prefix,labels){
+ const memorialViews=[...home.children].map(img=>({src:img.getAttribute('src'),alt:img.alt}));
+ const sequence=(prefix,labels)=>labels.map((alt,i)=>({src:asset(prefix+'-'+i),alt}));
+ function frames(box,views){
   const pool=[...box.children];
   for(let i=0;i<4;i++){
    const img=pool[i]||new Image();
-   img.loading='lazy';img.decoding='async';img.alt=labels[i];img.src=asset(prefix+'-'+i);
+   img.loading='lazy';img.decoding='async';img.alt=views[i].alt;
+   if(img.getAttribute('src')!==views[i].src)img.src=views[i].src;
    img.classList.toggle('selected',i===0);
    if(!pool[i])box.append(img);
   }
  }
- const homeLabels=['باز کردن گوشی در خانه','منتظر رسیدن مجری','همراهی با اجرای نیت از خانه','دیدن پایان کار'];
- frames(home,'home',homeLabels);
+ const homeLabels=['سارا در خانه گوشی را باز می‌کند','سارا منتظر رسیدن مجری است','سارا پیگیر اجرای نیت است','سارا در خانه از پایان کار باخبر می‌شود'];
+ const homeViews=sequence('home',homeLabels);
  function setBeat(n){
   if(n===beat)return;
   beat=n;
-  const s=scripts[kind],head=['دست‌ها آزاد می‌شوند.','قدم به قدم تا محل.',s.act,s.done];
-  const body=[s.name+' گوشی را با بند به گردن می‌اندازد. در خانه، درخواست‌دهنده گوشی‌اش را باز می‌کند.',s.trip+' درخواست‌دهنده هنوز همراه اوست.',s.detail,s.last];
+  const s=scripts[kind],head=[s.intro||'دست‌ها آزاد می‌شوند.','قدم به قدم تا محل.',s.act,s.done];
+  const body=[s.start||s.name+' گوشی را با بند به گردن می‌اندازد. سارا در خانه گوشی‌اش را باز می‌کند.',s.trip+' سارا در خانه منتظر است.',s.detail,s.last];
   title.textContent=head[n];caption.textContent=body[n];
   [onsite,home].forEach(box=>[...box.children].forEach((img,i)=>{img.classList.toggle('selected',i===n);img.setAttribute('aria-hidden',String(i!==n));}));
   beatKeys.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
  }
  const stage=catalog.querySelector('.catalog-stage'),screen=catalog.querySelector('.catalog-frame');
  const movie=catalog.querySelector('.catalog-movie'),video=movie.querySelector('video');
+ const channels=document.getElementById('nz-community');
  const toggle=movie.querySelector('button'),status=movie.querySelector('[role=status]');
  let clip='',active=false,manual=false,request=0,pin=0;
  function pause(){
@@ -70,7 +74,7 @@
   else{manual=true;pause();}
  };
  function showMovie(visible){
-  const wanted=visible&&!document.hidden;
+  const wanted=visible&&!document.hidden&&!channels?.open;
   if(active===wanted)return;
   active=wanted;
   if(!active)pause();
@@ -84,7 +88,7 @@
  function applyChoice(id,reset=false){
   if(!Object.hasOwn(scripts,id))return;
   kind=id;const s=scripts[id],el=catalog.querySelector('[data-kind="'+id+'"]');
-  field.dataset.branch=id;document.getElementById('field-worker').textContent='همراه نیت · '+s.name;
+  field.dataset.branch=id;document.getElementById('field-worker').textContent=s.name;
   document.getElementById('field-place').textContent=el.querySelector('span').textContent+' · '+el.dataset.place;
   photos[1].src=asset(id+'-1');photos[2].src=asset(id+'-3');
   showMovie(false);
@@ -97,7 +101,8 @@
   displayShot(0);
   measure();
   if(reset&&catalog.getBoundingClientRect().top < -1)catalog.scrollIntoView({block:'start',behavior:'instant'});
-  frames(onsite,id,[s.name+' و بند گوشی',s.trip,s.act,s.done]);
+  frames(home,id==='memorial'?memorialViews:homeViews);
+  frames(onsite,sequence(id,[s.name+' و بند گوشی',s.trip,s.act,s.done]));
   beat=-1;setBeat(0);schedule();
  }
  function displayShot(progress){
@@ -178,6 +183,7 @@
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',()=>{measure();schedule();});
  if('ResizeObserver' in window)new ResizeObserver(()=>{measure();schedule();}).observe(stage);
  document.addEventListener('visibilitychange',()=>document.hidden?showMovie(false):schedule());
+ if(channels)new MutationObserver(schedule).observe(channels,{attributes:true,attributeFilter:['open']});
  window.addEventListener('pagehide',()=>showMovie(false));
  window.addEventListener('pageshow',schedule);
  reduced.addEventListener('change',modeChanged);short.addEventListener('change',modeChanged);

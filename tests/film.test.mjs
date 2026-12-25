@@ -67,3 +67,36 @@ test('only the two filmed services have a fourth inline step and seekable HD sou
   assert.equal(mp4.subarray(0,mp4.indexOf('mdat')).includes('soun'),false);
  }
 });
+
+test('the at-home requester and onsite memorial executor have different roles and images',()=>{
+  assert.match(cinema,/class="home-film"[^]*?<b>سارا<\/b> · درخواست‌دهنده/);
+  assert.match(cinema,/id="field-worker">مینا<\/b> · مجری/);
+  assert.match(cinema,/data-kind="memorial" [^>]+data-person="mina"/);
+  const views=cinema.match(/id="home-shots">([^]*?)<\/div>/)[1];
+  const frames=[...views.matchAll(/src="\/assets\/film\/(\w+)\.webp"/g)].map(m=>m[1]);
+  assert.deepEqual(frames,['center','window','left','right']);
+  for(const [n,frame] of frames.entries()){
+    const request=readFileSync(new URL(frame+'.webp',root));
+    for(const group of ['home','memorial']){
+      assert.ok(!request.equals(readFileSync(new URL('journey/'+group+'-'+n+'.webp',root))));
+    }
+  }
+});
+
+test('each service has a distinct illustrated report and three selectable scenes',()=>{
+  const reports=[...cinema.matchAll(/<article class="report-panel" data-report="(\w+)"([^>]*)>([^]*?)<\/article>/g)];
+  const services=[...cinema.matchAll(/class="intent-choice[^"]*" data-kind="(\w+)"/g)].map(m=>m[1]);
+  assert.equal(services.length,4);
+  assert.deepEqual(reports.map(m=>m[1]),services);
+  const titles=new Set();
+  for(const [,kind,attr,content] of reports){
+    assert.equal(attr.includes('hidden'),kind!=='memorial');
+    titles.add(content.match(/<h2>(.*?)<\/h2>/)[1]);
+    assert.match(content,/روایت نمایشی/);
+    const images=[...content.matchAll(/src="\/assets\/film\/journey\/([\w-]+)\.webp"/g)].map(m=>m[1]);
+    assert.deepEqual(images,[1,2,3].map(i=>kind+'-'+i));
+    assert.equal([...content.matchAll(/aria-hidden="false"/g)].length,1);
+    assert.deepEqual([...content.matchAll(/aria-pressed="(\w+)"/g)].map(m=>m[1]),['false','false','true']);
+  }
+  assert.equal(titles.size,4);
+});
