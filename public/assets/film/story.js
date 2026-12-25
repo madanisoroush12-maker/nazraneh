@@ -4,6 +4,7 @@
  const many=s=>[...document.querySelectorAll(s)];
  const root=document.documentElement;
  const clamp=(n,lo=0,hi=1)=>Math.min(hi,Math.max(lo,n));
+ const compact=matchMedia('(max-height:610px)');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const scene=one('.scene-opening');
  if(!scene)return;
@@ -29,7 +30,7 @@
   for(const node of document.querySelectorAll('body > header,body > footer,.cinema,body > .skip'))node.inert=true;
   skip.onclick=enter;
   entry.onkeydown=e=>{if(e.key==='Escape'){enter();}if(e.key==='Tab'){e.preventDefault();skip.focus();}};
-  const assets=[grips[1].decode?.(),grips[0].decode?.(),document.fonts?.ready];
+  const assets=[grips[1].decode?.(),Promise.allSettled([grips[0].decode?.(),grips[2].decode?.()]),document.fonts?.ready];
   Promise.allSettled(assets.map(pr=>Promise.resolve(pr).finally(()=>{meter.value++;}))).then(()=>{
    setTimeout(enter,Math.max(0,1000-(performance.now()-start)));
   });
@@ -112,7 +113,7 @@
  }
  function progress(){
   const r=track.getBoundingClientRect();
-  if(!root.classList.contains('with-motion')||r.height<=innerHeight)return 0;
+  if(compact.matches||!root.classList.contains('with-motion')||r.height<=innerHeight)return 0;
   return clamp(-r.top/(r.height-innerHeight));
  }
  function onScroll(){
@@ -123,11 +124,10 @@
    if(openRect.bottom>=0){
     const travelled=reduced.matches?0:clamp(-openRect.top/openRect.height);
     scene.style.setProperty('--wide-cut',clamp((travelled-.13)/.48).toFixed(3));
-    scene.style.setProperty('--pullback',(1.065-travelled*.062).toFixed(3));
    }
    const p=progress();
-   if(manualAt!==null&&Math.abs(window.scrollY-manualAt)>36)manualAt=null;
-   if(!reduced.matches&&manualAt===null){
+   if(!compact.matches&&manualAt!==null&&Math.abs(window.scrollY-manualAt)>36)manualAt=null;
+   if(!compact.matches&&!reduced.matches&&manualAt===null){
     const target=p<.28?0:p<.65?1:2;
     if(target!==phase)showPhase(target);
    }
@@ -149,7 +149,7 @@
  stages.forEach((b,i)=>b.onclick=()=>{manualAt=window.scrollY;showPhase(i);trace([0,.52,1][i]);});
  const sample=intents.find(el=>el.dataset.kind===new URLSearchParams(location.search).get('kind'));
  selectIntent(sample||intents[0]);setMode();
- reduced.addEventListener('change',setMode);
+ reduced.addEventListener('change',setMode);compact.addEventListener('change',setMode);
  window.addEventListener('scroll',onScroll,{passive:true});
  window.addEventListener('resize',onScroll);
  watch.onclick=()=>{

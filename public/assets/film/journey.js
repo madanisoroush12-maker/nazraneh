@@ -4,7 +4,7 @@
  if(!catalog||!field)return;
  const handoff=document.getElementById('how'),bird=document.querySelector('.dove-flight');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const short=matchMedia('(max-height:610px)');
+ const short=matchMedia('(max-height:610px),(min-width:421px) and (max-width:710px) and (max-height:740px)');
  const clamp=n=>Math.min(1,Math.max(0,n));
  const asset=id=>'/assets/film/journey/'+id+'.webp';
  const scripts={
@@ -53,7 +53,6 @@
   const cuts=[0,1-clamp((progress-.20)/.28),1-clamp((progress-.57)/.28)];
   photos.forEach((img,i)=>{
    if(i)img.style.clipPath='inset(0 0 0 '+(cuts[i]*100).toFixed(2)+'%)';
-   img.style.transform='scale('+(1.12+.05*Math.sin(progress*3+i)).toFixed(3)+') translate('+((progress-.5)*(i===1?-6:6)).toFixed(2)+'%,'+((.5-progress)*5).toFixed(2)+'%)';
   });
  }
  // Return native progress only for pinned chapters. Compact and reduced-motion layouts use the same manual controls.
@@ -100,8 +99,6 @@
   if(cp!==null&&c.top<=h&&c.bottom>=0)displayShot(cp);
   if(fp!==null&&f.top<=h&&f.bottom>=0){
    setBeat(Math.min(3,Math.floor(fp*4)));
-   field.style.setProperty('--shot-zoom',(1.025+.045*fp).toFixed(3));
-   field.style.setProperty('--shot-pan',((.5-fp)*2).toFixed(2)+'%');
   }
   fly(c,f,h);lastY=window.scrollY;
  }
