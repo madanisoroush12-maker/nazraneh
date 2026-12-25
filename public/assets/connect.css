@@ -99,7 +99,7 @@ footer .foot>div,footer .foot>span{color:#c7c9bc}
 #nz-trial article p{margin-top:5px;color:#304c44}
 #nz-trial [role=status]{min-height:3.5em}
 
-/* The invitations live in the story layout, away from phone and video controls. */
+/* Community links in the hero and the standalone banner. */
 .nz-opening-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}
 .nz-opening-actions .film-cta{margin:0}
 .nz-invite{display:inline-flex;align-items:center;justify-content:center;gap:9px;color:#f8eedc;line-height:1.55;border:1px solid #e8bc7961;background:#173631b8;border-radius:99px;font-size:14px;font-weight:630;min-height:48px;padding:8px 14px;pointer-events:auto;white-space:nowrap;transition:background .22s,border-color .22s}
@@ -110,13 +110,6 @@ footer .foot>div,footer .foot>span{color:#c7c9bc}
 .nz-marks svg{color:white;width:16px;height:16px}
 .nz-invite:hover,.nz-invite:focus-visible{background:#245448;border-color:#e8bc79}
 .cinema .folio{opacity:1;position:relative}
-.nz-chapter-invite{position:absolute;left:50%;top:calc(50% + 6px);transform:translate(-50%,-50%);min-height:35px;font-size:12px;padding:4px 12px;gap:7px}
-.nz-chapter-invite .nz-marks i{width:21px;height:21px;border-width:1px}
-.nz-chapter-invite .nz-marks svg{width:13px;height:13px}
-.catalog-interior .nz-chapter-invite{color:#1b4336;background:#fffff588;border-color:#4a776955}
-.catalog-interior .nz-chapter-invite b{color:inherit}
-.catalog-interior .nz-chapter-invite i{border-color:#f6f3df}
-.catalog-interior .nz-chapter-invite:hover{background:#fffaf0;border-color:#507161}
 .nz-ribbon{background:#f7f1e4;padding:clamp(22px,3vw,48px) var(--gutter)}
 .nz-ribbon-inner{width:min(100%,1290px);margin:auto;display:flex;align-items:center;gap:clamp(18px,4vw,70px);background:radial-gradient(circle at 85% 50%,#3a6555,transparent 41%),linear-gradient(112deg,#0d2521,#15392e);color:#fff7e4;padding:26px clamp(22px,4.2vw,64px);border-radius:22px;overflow:hidden;position:relative;isolation:isolate}
 .nz-ribbon-inner:before{content:'';position:absolute;inset:auto -44px -136px auto;width:315px;height:315px;border-radius:50%;border:1px solid #eed39b47;box-shadow:0 0 0 23px #fff1ca0a,0 0 0 56px #fff1ca08;z-index:-1}
@@ -172,18 +165,15 @@ html:has(#nz-community[open],#nz-trial[open]){overflow:hidden}
  #nz-community .nz-channels i{height:31px;width:31px;border-radius:11px}
 }
 @media(max-width:510px),(max-height:660px) and (max-width:710px){
- .cinema .folio .chapter{display:none}
- .nz-chapter-invite{position:static;transform:none;font-size:11px;min-height:32px;padding:4px 9px;gap:6px}
  .cinema .folio{padding-top:6px}
- .nz-chapter-invite b{display:none}
 }
 @media(max-width:375px),(min-width:641px) and (max-width:720px){
- .nz-hero-invite .nz-marks i:first-child,.nz-chapter-invite .nz-marks i:first-child{display:none}
+ .nz-hero-invite .nz-marks i:first-child{display:none}
  .nz-opening-actions .film-cta,.nz-hero-invite{padding-inline:8px;font-size:12px}
  .nz-opening-actions{gap:6px}
 }
 @media(max-width:335px){
- .nz-hero-invite .nz-marks,.nz-chapter-invite .nz-marks,.nz-postcards{display:none}
+ .nz-hero-invite .nz-marks,.nz-postcards{display:none}
  .nz-ribbon-inner{grid-template-columns:1fr}
  .cinema .folio{font-size:10px}
  .nz-opening-actions .film-cta,.nz-hero-invite{padding-inline:7px;gap:4px}
@@ -202,6 +192,4 @@ html:has(#nz-community[open],#nz-trial[open]){overflow:hidden}
 }
 #nz-guide .nz-buttons{display:grid;grid-template-columns:1fr;gap:8px}
 #nz-guide .nz-buttons [hidden]{display:none}
-#nz-guide #nz-web:not([hidden]){display:flex;align-items:center;gap:15px;border:1px solid var(--pine);color:var(--pine)}
-#nz-guide #nz-action[hidden]+#nz-web{background:var(--pine);color:white}
-#nz-guide #nz-web:not([hidden])+#nz-back{border-color:transparent;font-weight:500}
+#nz-guide #nz-home:not([hidden]){display:flex;align-items:center}

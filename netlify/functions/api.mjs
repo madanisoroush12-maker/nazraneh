@@ -1,3 +1,3 @@
-import { handler } from '../../server/api.mjs';
+import { publicHandler } from '../../server/api.mjs';
 export const config = {path:'/api/*'};
-export default handler;
+export default publicHandler;

@@ -1,3 +1,4 @@
+import features from '../content/features.json' with {type:'json'};
 import {randomBytes,createHash} from 'node:crypto';
 import catalog from '../content/campaigns.json' with {type:'json'};
 import {store} from './store.mjs';
@@ -74,6 +75,14 @@ async function findPayment(db,code){
   const [r]=await db('SELECT * FROM nz_payments WHERE id=$1',[code]);
   if(!r)fail(404,'درخواستی با این کد پیدا نشد.');
   return r;
+}
+// Apply public visibility at both HTTP entry points. Existing receipts and
+// gateway callbacks still use the same payment engine when giving is hidden.
+export function publicHandler(req){
+  if(!features.giving && ['/api/donate','/api/summary'].includes(new URL(req.url).pathname)){
+    return json({error:'این مسیر فعال نیست.'},404);
+  }
+  return handler(req);
 }
 export async function handler(req){
   try{

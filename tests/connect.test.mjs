@@ -16,7 +16,8 @@ test('community links are optional and limited to the named service',()=>{
 });
 test('web install and notification prompts include dismissal, future stores stay disabled',()=>{
  assert.match(prompts,/فعلاً نه/);
- assert.match(prompts,/id="nz-web" href="\/services\/">ورود به وب‌اپلیکیشن/);
+ assert.doesNotMatch(prompts,/\/services\/|ورود به وب‌اپلیکیشن/);
+ assert.match(prompts,/id="nz-home"[^>]+hidden href="\/"/);
  assert.match(prompts,/role="status"/);
  assert.match(connect,/data-guide/);
  assert.match(connect,/data-notify/);
@@ -25,14 +26,16 @@ test('web install and notification prompts include dismissal, future stores stay
  assert.match(sw,/connect\.js/);
  assert.doesNotMatch(sw,/\.mp4/);
  const manifest=JSON.parse(readFileSync(new URL('../public/manifest.webmanifest',import.meta.url)));
+ assert.equal(manifest.name,'نذرانه');
+ assert.equal(manifest.short_name,'نذرانه');
  assert.equal(manifest.display,'standalone');
  assert.equal(manifest.start_url,'/');
 });
 
-test('the hero, all four chapters and the invitation banner use one community picker',async()=>{
+test('only the hero and standalone banner invite users to the community picker',async()=>{
  const {cinema}=await import('../scripts/cinema.mjs');
- assert.equal([...cinema.matchAll(/data-community aria-haspopup="dialog"/g)].length,6);
- assert.equal([...cinema.matchAll(/nz-chapter-invite/g)].length,4);
+ assert.equal([...cinema.matchAll(/data-community aria-haspopup="dialog"/g)].length,2);
+ assert.equal([...cinema.matchAll(/nz-chapter-invite/g)].length,0);
  assert.match(cinema,/nz-hero-invite/);
  assert.match(cinema,/nz-banner-invite/);
  assert.match(connect,/id="nz-networks"/);

@@ -40,13 +40,13 @@ const networkMarks='<span class="nz-marks" aria-hidden="true">'+['telegram','wha
  const [,,color,path]=networks[key];
  return `<i style="background:${color}">${svg(path)}</i>`;
 }).join('')+'</span>';
-export function invite(label,style='chapter'){
+export function invite(label,style){
  return `<a href="#nz-networks" class="nz-invite nz-${style}-invite" data-community aria-haspopup="dialog" aria-controls="nz-community">${networkMarks}<span>${label}</span><b aria-hidden="true">←</b></a>`;
 }
 export const channelBanner=`<aside class="nz-ribbon" aria-label="دعوت به همراهان نذرانه">
  <div class="nz-ribbon-inner">
   <div class="nz-postcards" aria-hidden="true"><img src="/assets/film/journey/memorial-3.webp" alt="" loading="lazy"><img src="/assets/film/journey/pilgrimage-3.webp" alt="" loading="lazy"><img src="/assets/film/journey/occasion-2.webp" alt="" loading="lazy"></div>
-  <div><small>همراهان نذرانه</small><h2>از روایت‌های تازه باخبر شوید</h2><p>خبر پویش‌ها و قصهٔ نذرها را در پیام‌رسان دلخواهتان بخوانید.</p></div>
+  <div><small>همراهان نذرانه</small><h2>از روایت‌های تازه باخبر شوید</h2><p>خبرهای نذرانه و قصهٔ نذرها را در پیام‌رسان دلخواهتان بخوانید.</p></div>
   ${invite('انتخاب پیام‌رسان','banner')}
  </div>
 </aside>`;
@@ -94,7 +94,7 @@ export const prompts=`<aside class="nz-prompt" aria-label="پیشنهاد نذر
  <form method="dialog"><button aria-label="بستن" class="nz-close">×</button></form>
  <img src="/assets/icon-192.png" width="56" height="56" alt=""><h2 id="nz-guide-title"></h2>
  <p id="nz-message" role="status"></p><ol></ol>
- <div class="nz-buttons"><button class="nz-primary" id="nz-action"></button><a hidden id="nz-web" href="/services/">ورود به وب‌اپلیکیشن <span aria-hidden="true">←</span></a><button id="nz-back">فعلاً نه</button></div>
+ <div class="nz-buttons"><button class="nz-primary" id="nz-action"></button><a id="nz-home" class="nz-primary" hidden href="/">صفحهٔ اصلی نذرانه ←</a><button id="nz-back">فعلاً نه</button></div>
  <button id="nz-already" hidden>قبلاً نصب کرده‌ام</button>
  <div class="nz-stores">${stores}</div>
 </dialog>`;

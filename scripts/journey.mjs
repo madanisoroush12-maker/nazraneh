@@ -1,4 +1,3 @@
-import {invite} from './connect.mjs';
 const fieldSteps=['بندِ گوشی','در راه','انجام نیت','پایان کار'];
 const memorialViews=[
  ['center','سارا در خانه صفحهٔ گوشی را لمس می‌کند'],
@@ -8,7 +7,7 @@ const memorialViews=[
 ].map(([view,alt],i)=>`<img loading="lazy" src="/assets/film/${view}.webp" class="${i?'':'selected'}" aria-hidden="${i!==0}" alt="${alt}">`).join('');
 export const flightMark='<div class="dove-flight" aria-hidden="true" hidden><div class="dove-sprite"></div></div>';
 export const nextChapter=`<section class="field-track" id="field" aria-labelledby="field-title"><div class="field-stage">
- <div class="field-shell"><div class="folio"><span>روایتِ اجرای نیت</span>${invite('کانال‌های نذرانه')}<span class="chapter">۰۳ <i></i> ۰۴</span></div>
+ <div class="field-shell"><div class="folio"><span>روایتِ اجرای نیت</span><span class="chapter">۰۳ <i></i> ۰۴</span></div>
  <div class="field-heading"><h2 id="field-title">همین لحظه، <em>در دو جا.</em></h2><p id="field-place">شست‌وشوی مزار · تهران، بهشت زهرا</p></div>
  <div class="parallel-film">
   <figure class="onsite-film"><div class="field-shots" id="worker-shots"><img loading="lazy" src="/assets/film/journey/memorial-0.webp" class="selected" alt="مینا، مجری شست‌وشوی مزار، بند گوشی را به گردن می‌اندازد"></div>

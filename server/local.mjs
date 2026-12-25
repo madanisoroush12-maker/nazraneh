@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {handler} from './api.mjs';
+import {publicHandler} from './api.mjs';
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 const port=Number(process.env.PORT)||4173;
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp4':'video/mp4'};
@@ -12,7 +12,7 @@ http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost:'+port);
     if(url.pathname.startsWith('/api/')){
       const chunks=[];let size=0;for await(const ch of req){size+=ch.length;if(size>(url.pathname==='/api/evidence'?290000:20000)){res.writeHead(413).end();return;}chunks.push(ch);}
-      const response=await handler(new Request(url,{method:req.method,headers:req.headers,body:chunks.length?Buffer.concat(chunks):undefined}));
+      const response=await publicHandler(new Request(url,{method:req.method,headers:req.headers,body:chunks.length?Buffer.concat(chunks):undefined}));
       res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;
     }
     let file=path.resolve(root,'.'+decodeURIComponent(url.pathname));

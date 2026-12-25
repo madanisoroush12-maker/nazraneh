@@ -14,7 +14,7 @@
  const permission=()=>window.Notification?.permission;
  const supported=()=>isSecureContext&&typeof window.Notification?.requestPermission==='function'&&'serviceWorker' in navigator&&typeof window.ServiceWorkerRegistration?.prototype.showNotification==='function'&&(!ios||installed());
  const hasApp=()=>installed()||get('installed')==='1';
- let nativeInstall,shown='',panel='',busy=false,timer;
+ let nativeInstall,shown='',panel='',busy=false,timer,awaitingInstall=false;
  const home=!!q('.nz-connect');
  const account=location.pathname==='/account/';
  const eligible=what=>{
@@ -25,7 +25,7 @@
   if(installed())set('installed',1);
   if(permission()==='granted')set('granted',1);
   if(shown&&!eligible(shown))hide();
-  if(guide.open&&panel==='install'&&hasApp())guide.close();
+  if(guide.open&&panel==='install'&&hasApp())render();
   if(home){
    q('[data-guide] span').textContent=hasApp()?'نسخهٔ وب نصب شده':'نصب نسخهٔ وب';
    q('.nz-bell span').textContent=permission()==='granted'?'اعلان‌ها فعال است':'اعلان‌های پرونده';
@@ -50,7 +50,7 @@
   q('#nz-yes').textContent=app?(nativeInstall?'نصب نسخهٔ وب':'راهنمای نصب'):'فعال‌سازی';
   prompt.hidden=false;
   // Expand an unanswered invitation once, only while still on the opening scene.
-  if(app && !get('installed') && !get('granted') && !sessionSeen()){
+  if(app && !hasApp() && !get('granted') && !sessionSeen()){
    timer=setTimeout(()=>{
     if(shown!=='install'||!eligible('install')||busy||document.hidden||get('granted')||permission()==='granted')return;
     if(window.scrollY>innerHeight*.32||q('dialog[open],#mobile-nav:not([hidden])')||document.documentElement.classList.contains('film-loading'))return;
@@ -68,20 +68,22 @@
   const list=guide.querySelector('ol');
   list.hidden=!steps.length;
   list.replaceChildren(...steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
-  q('#nz-already').hidden=panel!=='install'||hasApp()||!!nativeInstall;
+  q('#nz-already').hidden=panel!=='install'||hasApp()||!!nativeInstall||awaitingInstall;
   guide.querySelector('.nz-stores').hidden=panel!=='install'||hasApp();
-  q('#nz-web').hidden=panel!=='install';
+  q('#nz-home').hidden=panel!=='install'||!hasApp();
   q('#nz-back').textContent=panel==='install'&&!hasApp()?'فعلاً نه':'بستن';
  }
  function render(){
   if(panel==='install'){
-   if(hasApp())return fill('نذرانه نصب شده است','برای دسترسی سریع، آیکون نذرانه را روی دستگاه باز کنید.');
-   const steps=ios?['این صفحه را در Safari باز کنید.','از منوی اشتراک‌گذاری (Share)، «افزودن به صفحهٔ اصلی» (Add to Home Screen) را انتخاب کنید.','«افزودن» (Add) را بزنید و نذرانه را از آیکون آن باز کنید.']:
-    android?['در Chrome منوی سه‌نقطه را باز کنید.','«افزودن به صفحهٔ اصلی» یا «نصب برنامه» را بزنید و تأیید کنید.']:
+   if(hasApp())return fill('نذرانه نصب شده است','نذرانه را از آیکون آن باز کنید. برنامه از صفحهٔ اصلی شروع می‌شود.');
+   if(awaitingInstall)return fill('درخواست نصب تأیید شد','مرورگر در حال نصب نذرانه است. پس از پایان نصب، برنامه را از آیکون نذرانه باز کنید.');
+   if(nativeInstall)return fill('نصب نذرانه','برای افزودن نذرانه به دستگاهتان، نصب را در پنجرهٔ مرورگر تأیید کنید.','نصب نذرانه');
+   const steps=ios?['این صفحه را در Safari باز کنید و «اشتراک‌گذاری» (Share) را بزنید.','«افزودن به صفحهٔ اصلی» (Add to Home Screen) را انتخاب کنید.','اگر «Open as Web App» را می‌بینید، آن را روشن کنید. نام را «نذرانه» بگذارید و «افزودن» (Add) را بزنید.']:
+    android?['در یک زبانهٔ عادی Chrome منوی سه‌نقطه را باز کنید.','«افزودن به صفحهٔ اصلی» یا «نصب برنامه» را بزنید و تأیید کنید.']:
     /Mac/.test(navigator.platform)&&/Safari/.test(navigator.userAgent)&&!/Chrome/.test(navigator.userAgent)?
     ['در Safari منوی File را باز کنید.','گزینهٔ Add to Dock را انتخاب کنید و Add را بزنید.']:
-    ['در Chrome یا Edge روی آیکون نصب کنار نوار آدرس بزنید.','اگر آیکون را نمی‌بینید، از منوی مرورگر در بخش برنامه‌ها گزینهٔ نصب این سایت را انتخاب کنید.'];
-   return fill('نصب نسخهٔ وب نذرانه','برای ثبت نذر و پیگیری آن، همین نسخهٔ وب را به دستگاهتان اضافه کنید.',nativeInstall?'نصب نسخهٔ وب':'',nativeInstall?[]:steps);
+    ['اگر در حالت InPrivate یا Incognito هستید، این نشانی را در پنجرهٔ عادی Edge یا Chrome باز کنید.','روی آیکون نصب در نوار آدرس بزنید یا از منوی مرورگر، گزینهٔ نصب این سایت را انتخاب کنید.','نام «نذرانه» را بررسی کنید و «نصب» (Install) را بزنید.'];
+   return fill('راهنمای نصب نذرانه','برای نصب از منوی مرورگر، این مراحل را انجام دهید. پس از نصب، آیکون نذرانه را باز کنید.','',steps);
   }
   if(ios&&!installed())return fill('اعلان در آیفون و آیپد','ابتدا نذرانه را با Safari به صفحهٔ اصلی اضافه کنید. سپس آن را از آیکون خودش باز کنید و «اعلان‌ها» را بزنید.',hasApp()?'':'راهنمای نصب');
   if(permission()==='denied')return fill('اعلان‌ها مسدودند','برای تغییر دسترسی، در تنظیمات مرورگر یا دستگاه، اعلان‌های نذرانه را مجاز کنید.');
@@ -95,16 +97,27 @@
   if(!guide.open)guide.showModal();
  }
  async function install(){
-  if(!nativeInstall||hasApp())return open('install');
+  if(busy)return;
+  if(!nativeInstall||hasApp()||awaitingInstall)return open('install');
   const ev=nativeInstall;
-  nativeInstall=null;hide();busy=true;
+  nativeInstall=null;hide();busy=true;action.disabled=true;
   try{
-   await ev.prompt();
-   const result=await ev.userChoice;
-   if(result?.outcome==='accepted'){set('installed',1);if(guide.open)guide.close();}
-   else {later('install');if(guide.open)render();}
-  }catch{open('install');}
-  finally{busy=false;refresh();}
+   // A prompt is single use and must be requested inside the user's click.
+   const response=await ev.prompt();
+   const result=response?.outcome?response:await ev.userChoice;
+   if(hasApp())return; // appinstalled may arrive before the promise resolves.
+   later('install');
+   awaitingInstall=result?.outcome==='accepted';
+   if(guide.open){
+    render();
+    if(!awaitingInstall)message.textContent='نصب انجام نشد. هر زمان خواستید از منوی مرورگر دوباره اقدام کنید.';
+   }
+  }catch{
+   if(!hasApp()){
+    open('install');
+    message.textContent='پنجرهٔ نصب باز نشد. از راهنمای زیر استفاده کنید.';
+   }
+  }finally{busy=false;action.disabled=false;refresh();}
  }
  async function notify(){
   if(!supported()||permission()!=='default')return open('notify');
@@ -120,13 +133,16 @@
   finally{busy=false;action.disabled=false;refresh();}
  }
  window.addEventListener('beforeinstallprompt',event=>{
-  if(!home)return;
-  event.preventDefault();nativeInstall=event;
+  if(!home||installed())return;
+  event.preventDefault();nativeInstall=event;awaitingInstall=false;
+  // A new native offer supersedes a stale marker from an earlier installation.
+  if(hasApp())set('installed',0);
+  refresh();
   if(guide.open&&panel==='install')render();
   if(shown==='install')q('#nz-yes').textContent='نصب نسخهٔ وب';
  });
  window.addEventListener('appinstalled',()=>{
-  set('installed',1);nativeInstall=null;refresh();
+  set('installed',1);nativeInstall=null;awaitingInstall=false;refresh();
   clearTimeout(timer);timer=setTimeout(suggest,5500);
  });
  mode.addEventListener('change',refresh);
@@ -143,10 +159,10 @@
  document.querySelectorAll('[data-notify]').forEach(btn=>btn.onclick=()=>open('notify'));
  action.onclick=()=>panel==='install'?install():ios&&!installed()?open('install'):notify();
  q('#nz-already').onclick=()=>{set('installed',1);refresh();guide.close();};
- q('#nz-web').onclick=()=>{later('install');guide.close();};
+ q('#nz-home').onclick=()=>guide.close();
  q('#nz-back').onclick=()=>{later(panel);guide.close();};
  guide.addEventListener('close',()=>{if(panel)later(panel);panel='';});
- // Keep invitations in the chapters. Only a deliberate click opens the channel list.
+ // The hero and standalone banner share the same channel list.
  const community=q('#nz-community');
  if(community&&typeof community.showModal==='function'){
   for(const entry of document.querySelectorAll('[data-community]')){

@@ -1,3 +1,4 @@
+import features from '../content/features.json' with {type:'json'};
 import {invite,channelBanner} from './connect.mjs';
 import {flightMark,nextChapter} from './journey.mjs';
 const film='/assets/film/';
@@ -72,7 +73,7 @@ export const cinema= `
  <div class="opening-floor"><a href="#catalog"><span class="scroll-mark" aria-hidden="true"></span> با اسکرول، روایت را دنبال کنید</a><div class="grip-control" dir="ltr"><button type="button" data-pose="0" aria-label="چرخش دست به چپ" aria-pressed="false">‹</button><span dir="rtl">چرخش دست</span><button type="button" data-pose="2" aria-label="چرخش دست به راست" aria-pressed="false">›</button></div></div>
 </section>
 <section class="intent-edit" id="catalog" aria-labelledby="choose-title">
- <div class="catalog-stage"><div class="catalog-interior"><div class="folio"><span>انتخاب خدمت</span>${invite('کانال‌های نذرانه')}<span class="chapter">۰۱ <i></i> ۰۴</span></div>
+ <div class="catalog-stage"><div class="catalog-interior"><div class="folio"><span>انتخاب خدمت</span><span class="chapter">۰۱ <i></i> ۰۴</span></div>
  <div class="edit-grid"><div class="intent-menu"><h2 id="choose-title">چه نیتی<br><em>در دل دارید؟</em></h2>
   <div class="intent-links" aria-label="انتخاب مسیر روایت">${choices.map((c,i)=>`<a href="${link(c)}" class="intent-choice${i===0?' current':''}" data-kind="${c.kind}" data-item="${c.item}" data-place="${c.place}" data-person="${c.person}" data-image="${c.image}" data-clip="${c.clip||''}" data-mood="${c.mood}" data-desc="${c.desc}" ${i===0?'aria-current="true"':''}><span>${c.title}</span><b aria-hidden="true">↙</b></a>`).join('')}</div>
  </div><div class="intent-projection">
@@ -86,18 +87,18 @@ export const cinema= `
 </section>
 ${channelBanner}
 <section id="how" class="handoff-track" aria-labelledby="handoff-title"><div class="handoff-stage">
- <div class="folio"><span>روایتِ پذیرش نیت</span>${invite('همراهان نذرانه')}<span class="chapter">۰۲ <i></i> ۰۴</span></div>
+ <div class="folio"><span>روایتِ پذیرش نیت</span><span class="chapter">۰۲ <i></i> ۰۴</span></div>
  <div class="handoff-head"><h2 id="handoff-title">آن سوی <em>گوشی.</em></h2><p id="worker-status" aria-live="polite">سارا از خانه درخواست می‌دهد. مینا مجری شست‌وشوی مزار است.</p></div>
  <div class="casting">${people.map(([slug,name])=>`<figure class="cast ${slug===first.person?'chosen':''}" data-worker="${slug}" data-name="${name}"><div>${['wait','reach','hold'].map((s,i)=>`<img loading="lazy" class="actor-frame ${i===0?'show':''}" src="${film+slug+'-'+s}.webp" alt="${i===0?'شخصیت نمایشی '+name:''}">`).join('')}</div><figcaption><span class="worker-label">مجری · </span>${name}</figcaption></figure>`).join('')}</div>
  <div class="handoff-floor"><div class="film-steps" aria-label="لحظهٔ روایت"><button type="button" data-act-frame="0" aria-pressed="true">انتظار</button><button type="button" data-act-frame="1" aria-pressed="false">پذیرش نیت</button><button type="button" data-act-frame="2" aria-pressed="false">گوشی در دست</button></div><a href="#field">همراه مجری بروید ↓</a></div>
  </div></section>
 ${nextChapter}
 <section class="delivery" id="delivery" data-report-kind="memorial" aria-label="انجامش را ببینید"><div class="delivery-inner">
- <div class="folio"><span>انجامش را ببینید</span>${invite('عضویت در کانال‌ها')}<span class="chapter">۰۴ <i></i> ۰۴</span></div>
+ <div class="folio"><span>انجامش را ببینید</span><span class="chapter">۰۴ <i></i> ۰۴</span></div>
  <div class="report-layout">
   ${choices.map(report).join('')}
   <div class="report-actions"><a href="${link(first)}" class="film-cta" id="book-intent">ثبت سفارش شست‌وشوی مزار <span>←</span></a><a class="delivery-link" href="/gallery/">نمونه‌های مجاز اجرا ←</a></div>
  </div>
  </div></section>
- <div class="giving-quiet"><span>قصد کمک بلاعوض دارید؟</span><a href="/giving/">پویش‌های نذرانه ←</a></div>
+${features.giving?'<div class="giving-quiet"><span>قصد کمک بلاعوض دارید؟</span><a href="/giving/">پویش‌های نذرانه ←</a></div>':''}
 </div>`;
